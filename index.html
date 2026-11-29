@@ -681,6 +681,15 @@ tr.hv-detail.hv-done>td{opacity:.55}
 @media (pointer:coarse){.qi-add.cam{display:flex}}
 .qi-err{font-size:13px;font-weight:800;color:var(--red)}
 .qi-err:empty{display:none}
+/* ★ v4.36 ปิดงาน (✓ ตรวจแล้ว) → งานเฝ้าระวังของเบอร์เดียวกันที่ยังเปิด: ติ๊กปิดพร้อมกันในป๊อปอัปยืนยัน */
+.qi-lc{border:1.5px solid #FDE68A;background:#FFFBEB;border-radius:11px;padding:9px 11px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.qi-lc-h{font-size:13px;font-weight:800;color:#92400E}
+.qi-lc-r{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1.5px solid var(--blue-soft);border-left:4px solid #F59E0B;border-radius:10px;padding:8px 10px;cursor:pointer;min-width:0}
+.qi-lc-r input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--green)}
+.qi-lc-r span{min-width:0;font-size:13px;line-height:1.45;color:#0f172a}
+.qi-lc-r b{font-weight:900;color:var(--blue-dark)}
+.qi-lc-r i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted)}
+.qi-lc-r em{display:block;font-style:normal;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qi-lb{position:fixed;inset:0;z-index:4800;background:rgba(8,12,20,.94);display:flex;align-items:center;justify-content:center;outline:none}
 .qi-lb img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
 .qi-lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:52px;height:52px;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
@@ -3792,7 +3801,7 @@ html:not(.app-ready) #zone-machines:empty{height:330px;margin-top:10px;
   <div class="hdr-row">
     <div class="hdr-titlewrap">
       <div class="hdr-title" id="hdrTitle">⚙️ VSM AFTERMARKET RECORD</div>
-      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.35</div>
+      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.36</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-icon-btn" onclick="reload()" title="โหลดข้อมูลใหม่" aria-label="โหลดข้อมูลใหม่">🔄</button>
@@ -4746,7 +4755,8 @@ const DEFAULT_MACHINES = {
     {id:'G-2023',target:0,man_std:0.5},{id:'G-2022',target:0,man_std:0.5},
     {id:'G-243',target:2000,man_std:0.5},{id:'G-2080',target:0,man_std:0.33},
     {id:'G-248',target:0,man_std:0.33},{id:'G-273',target:2000,man_std:0.5},
-    {id:'W-202',target:0,man_std:0.5}   /* ★ 2026-08-26 — เครื่องใหม่ zone IND (มีกล่องในผัง FP4_MC ด้วย) */
+    {id:'W-202',target:0,man_std:0.5},  /* ★ 2026-08-26 — เครื่องใหม่ zone IND (มีกล่องในผัง FP4_MC ด้วย) */
+    {id:'G-2074',target:0,man_std:0.33} /* ★ v4.36 (ผู้ใช้ 29/11) ย้ายมาจาก VSM3 สาย M3 · TG ผลิตเฉพาะ VF1713 (MC_VSM_MOVE) */
   ],
   ZONE3: [
     {id:'G-1109',target:2000,man_std:0.33},{id:'G-241',target:0,man_std:0.33},
@@ -5847,7 +5857,7 @@ const VSM3_LINES = {
   R1: ['G-2067','L-246','G-271','G-272','G-258','G-266','G-264'],
   R2: ['L-251','G-2093','G-270','G-263','G-269','G-265'],           // ★ 2026-08-02: G-2070 (สายนี้) → G-270
   T3: ['G-2082','G-2061','G-2060','G-2059','L-257','G-257'],                     // TOYOTA 3 (G-208→G-2082)
-  M3: ['G-2068','G-2040','G-2079','G-2031','G-2001','G-2081','G-2074','G-2063'], // Mitsubishi 3 (★ 2026-09-17: G-274 สายนี้ → G-2074 · +G-2063 ย้ายจากเครื่องเดี่ยว ZH)
+  M3: ['G-2068','G-2040','G-2079','G-2031','G-2001','G-2081','G-2063'],          // Mitsubishi 3 (★ 2026-09-17: G-274 สายนี้ → G-2074 · +G-2063 ย้ายจากเครื่องเดี่ยว ZH · ★ v4.36 G-2074 ย้ายไป VSM4 ZONE2 แล้ว — MC_VSM_MOVE)
   N4: ['G-2042','G-1112','G-2036','G-261','G-2090','G-279','G-2021'],            // NISSAN 4
   BUF1:['G-231','G-233'],                                                        // Buff G-233
   BUF2:['G-225','G-280'],                                                        // Buff G-280
@@ -6096,6 +6106,19 @@ function applyMcRenameAll() {
   return n;
 }
 
+/* ============================================================
+   ★ v4.36 (ผู้ใช้ 29/11) ย้ายเครื่องข้ามสาย VSM — ตัวเครื่องย้ายไปตั้งที่สายอื่นจริง
+     • G-2074 (TG): VSM3 โซน ZI สาย Mitsubishi 3 → VSM4 ZONE2 INDUCTION · ผลิตเฉพาะ VF1713
+   ต่างจาก VSM2_ZONE_MOVE (ย้ายโซนในสายเดียวกัน → แก้ zone ของ record ย้อนหลังด้วย): ที่นี่ "ไม่แตะ record เก่า"
+     ยอดที่ลงตอนอยู่ VSM3 = ของ VSM3 ตามจริง (zone ZI) · ยอดใหม่ลงที่ VSM4 (zone ZONE2) · ผังแต่ละสายดูเฉพาะ record ของสายตัวเอง
+   Machine Master: ทุกครั้งที่รับรายการเครื่อง (เปิดแอป / ซิงก์) เอาออกจากโซนเดิม — บน Cloud ยังมีแถวเดิม (ZI เก็บชื่อ G-274 · ถูก rename เป็น G-2074 ก่อน)
+     แล้ว DEFAULT_MACHINES เติมเข้าโซนใหม่ให้เอง (เช็กรวมทุกโซน VSM4 — Admin ย้ายโซนใน VSM4 ภายหลังได้ ไม่ถูกดึงกลับ)
+   Process ของเครื่อง (mcproc) + ผลิตเฉพาะเบอร์ (mccaps) = ตั้งบน Cloud ที่เดียวกับที่ Admin ตั้งในหน้าตั้งค่า (ไม่ฝังในโค้ด)
+   ผัง: เอากล่องออกจาก FP3_MC · FPA_MC (VSM3) แล้วเพิ่มใน FP4_MC ตามตำแหน่งที่ผู้ใช้วงไว้ (ใต้ G-255 · ซ้ายของ G-262)
+   ============================================================ */
+const MC_VSM_MOVE = [
+  { id:'G-2074', from:'ZI', to:'ZONE2', date:'2026-11-29' },
+];
 function ensureVsmZones() {
   if (!state.machines || typeof state.machines !== 'object') state.machines = {};
   // ★ เปลี่ยนชื่อเครื่องใน Machine Master ของเครื่องนี้ (เก็บ target/man_std เดิมไว้)
@@ -6107,6 +6130,11 @@ function ensureVsmZones() {
     const ni = cur.findIndex(m => String((m && m.id) || '').toUpperCase() === r.to.toUpperCase());
     if (ni >= 0) cur.splice(oi, 1);              // มีชื่อใหม่อยู่แล้ว → ทิ้งตัวเก่า
     else cur[oi] = { ...cur[oi], id: r.to };     // ยังไม่มี → เปลี่ยนชื่อคาที่ (คง target/man_std)
+  }
+  // ★ v4.36 เครื่องที่ย้ายไปสายอื่นแล้ว → เอาออกจากโซนเดิม (หลัง rename: ZI G-274 บน Cloud = G-2074 แล้ว)
+  for (const r of MC_VSM_MOVE) {
+    const cur = state.machines[r.from];
+    if (Array.isArray(cur)) state.machines[r.from] = cur.filter(m => String((m && m.id) || '').trim().toUpperCase() !== r.id.toUpperCase());
   }
   // ลบ bucket โซนทดสอบ VSM1/2 เดิม (ZA..ZF) ที่เลิกใช้—เฉพาะถ้ามีแต่เครื่องทดสอบ (ZA-01…) เท่านั้น (ไม่แตะเครื่องที่ admin เพิ่มเอง)
   for (const oz of ['ZA','ZB','ZC','ZD','ZE','ZF']) {
@@ -7346,7 +7374,8 @@ function confirmModal(message, opts = {}) {
     _confirmResolve = resolve;
     const danger = opts.danger !== false;   // default = ปุ่มยืนยันสีแดง (เหมาะกับการลบ)
     openModal(opts.title || '⚠️ ยืนยัน', `
-      <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:16px;color:var(--text)">${escapeHtml(message)}</div>
+      <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-bottom:${opts.html ? 10 : 16}px;color:var(--text)">${escapeHtml(message)}</div>
+      ${opts.html || ''}
       <div class="row" style="gap:8px">
         <button class="btn" id="cfmYes" style="flex:1;color:#fff;border:none;background:${danger?'var(--red)':'var(--green)'}">${escapeHtml(opts.yes || 'ยืนยัน')}</button>
         <button class="btn btn-outline" id="cfmNo">${escapeHtml(opts.no || 'ยกเลิก')}</button>
@@ -7357,7 +7386,10 @@ function confirmModal(message, opts = {}) {
     if (n) n.onclick = () => _resolveConfirm(false);
   });
 }
+/* ★ v4.36 opts.html = ส่วนเสริมใต้ข้อความ (ผู้เรียกต้อง escape เอง) · ช่องติ๊ก data-cfm-pick ที่ติ๊กไว้ตอนกดยืนยัน → _cfmPicks (value) */
+let _cfmPicks = [];
 function _resolveConfirm(v) {
+  _cfmPicks = v ? [...document.querySelectorAll('#modalBd input[data-cfm-pick]:checked')].map(x => x.value) : [];
   const r = _confirmResolve; _confirmResolve = null;
   closeModal();
   if (r) r(v);
@@ -12351,7 +12383,7 @@ const I18N_X = {
 "กรอกรหัสพนักงาน":"Enter employee code",
 "ยังไม่ได้เข้าใช้งาน":"Not signed in",
 "ออกจากระบบ?":"Log out?","ออกจากระบบ":"Log out","⏏ ออกจากระบบ":"⏏ Log out","⏏ ออก":"⏏ Exit","ออก":"Exit",
-"ระบบบันทึกผลิต + KPI · v4.35":"Production Record + KPI · v4.35",
+"ระบบบันทึกผลิต + KPI · v4.36":"Production Record + KPI · v4.36",
 "โหลดข้อมูลใหม่":"Reload data","ตั้งค่า":"Settings","เชื่อมต่อ…":"Connecting…",
 "เชื่อมต่อสำเร็จ":"Connected","เชื่อมต่อล้มเหลว":"Connection failed",
 // ── ปุ่ม/คำทั่วไป ──
@@ -13150,7 +13182,7 @@ const FP3_MC=[
   {id:'G-2082',x:243,y:482,w:45,h:50},{id:'G-264',x:367,y:535,w:45,h:50},{id:'G-266',x:415,y:535,w:45,h:50},{id:'G-258',x:463,y:535,w:45,h:50},
   {id:'G-272',x:512,y:535,w:45,h:50},{id:'G-271',x:561,y:536,w:45,h:50},{id:'L-246',x:610,y:536,w:45,h:50},{id:'G-2067',x:659,y:536,w:45,h:50},
   {id:'G-2068',x:0,y:539,w:45,h:50},{id:'G-2040',x:48,y:539,w:45,h:50},{id:'G-2079',x:96,y:539,w:45,h:50},{id:'G-2031',x:145,y:539,w:45,h:50},
-  {id:'G-2001',x:194,y:539,w:45,h:50},{id:'G-2081',x:243,y:539,w:45,h:50},{id:'G-2074',x:292,y:539,w:45,h:50},{id:'G-1112',x:47,y:603,w:62,h:29},
+  {id:'G-2001',x:194,y:539,w:45,h:50},{id:'G-2081',x:243,y:539,w:45,h:50},{id:'G-1112',x:47,y:603,w:62,h:29},   /* ★ v4.36 กล่อง G-2074 (x:292,y:539) ออก — ย้ายไป VSM4 */
   {id:'G-2042',x:0,y:608,w:45,h:50},{id:'G-261',x:111,y:608,w:45,h:50},{id:'G-2090',x:160,y:609,w:45,h:50},{id:'G-279',x:209,y:609,w:45,h:50},
   {id:'G-2021',x:257,y:609,w:45,h:50},{id:'G-2014',x:359,y:611,w:45,h:50},{id:'G-2013',x:407,y:611,w:45,h:50},{id:'G-2012',x:455,y:611,w:45,h:50},
   {id:'G-2069',x:504,y:611,w:45,h:50},{id:'G-2085',x:553,y:611,w:45,h:50},{id:'G-2009',x:602,y:611,w:45,h:50},{id:'G-2063',x:651,y:611,w:45,h:50},
@@ -13246,6 +13278,7 @@ const FP4_MC=[
     {id:'G-2073',r1:20,c1:3, r2:23,c2:4},
     {id:'G-253', r1:23,c1:3, r2:26,c2:4},
     {id:'G-262', r1:26,c1:3, r2:29,c2:4},
+    {id:'G-2074',r1:26,c1:0, r2:29,c2:1},   // ★ v4.36 ย้ายจาก VSM3 (M3) — ตำแหน่งตามรูปผู้ใช้ 29/11: ใต้ G-255 · ซ้ายของ G-262 · TG (Zone INDUCTION)
     {id:'H-222', r1:31,c1:1, r2:36,c2:3},
     {id:'H-213', r1:2, c1:7, r2:5, c2:9},
     {id:'W-202', r1:5, c1:7, r2:8, c2:9},
@@ -13506,7 +13539,7 @@ const FPA_MC=[
   {id:'G-2031',x:145,y:659,w:45,h:50,v:3},
   {id:'G-2001',x:194,y:660,w:45,h:50,v:3},
   {id:'G-2081',x:243,y:660,w:45,h:50,v:3},
-  {id:'G-2074',x:292,y:660,w:45,h:50,v:3},
+  /* ★ v4.36 G-2074 (x:292,y:660) ย้ายไป VSM4 — กล่องอยู่ในกรอบ VSM4 (FP4_MC) แทน */
   {id:'G-1112',x:47,y:723,w:62,h:29,v:3},
   {id:'G-2042',x:0,y:728,w:45,h:50,v:3},
   {id:'G-261',x:111,y:728,w:45,h:50,v:3},
@@ -18594,7 +18627,7 @@ function docStart() {
 
 /* ═══════════════════════════════════════════════════════════════════════
    ★ v4.34 (ผู้ใช้ 25/11 ข้อ 1) ⚠️ งานเฝ้าระวังคุณภาพ — จดปัญหาไว้กันลืม (การ์ดในหน้าติดตามงาน)
-   data = { v: Valve No, l: Lot ('' = ทุก Lot), d: วันที่, t: ปัญหา, by / bn: ผู้แจ้ง, im: [id รูป], cl: { at, by, bn } ปิดเอง }
+   data = { v: Valve No, l: Lot ('' = ทุก Lot), d: วันที่, t: ปัญหา, by / bn: ผู้แจ้ง, im: [id รูป], cl: { at, by, bn } ปิดเอง (★ v4.36 + lk / lot = ปิดพร้อม ✓ ตรวจแล้ว Lot นั้น) }
    • ค้นได้: Valve No · Lot · ปัญหา · ผู้แจ้ง · วันที่ · แนบรูปได้ 6 รูป (ลดเหลือ ≤ ~200 KB ต่อรูป)
    • IOT เต็มจอ: ครึ่งขวาของ TOP ปัญหา = เฉพาะที่ยังผลิตไม่จบ ของสายที่ดูอยู่ · แตะ = รายละเอียด + รูป
    • ผลิตจบ (_qiLotState) = จบงาน (DONE) / 🔑 ตรวจแล้ว / 🏁 งานส่วน VSM4 จบ / กดปิดเฝ้าระวัง
@@ -18760,7 +18793,7 @@ function _qiDetailHtml(e, iot) {
     <div class="qi-d-t">${escapeHtml(c.t)}</div>
     ${im.length ? `<div class="qi-d-im">${im.map((id, i) => `<button type="button" onclick="qiImgView('${e.id}',${i})" aria-label="${TT('ดูรูป', 'View photo')} ${i + 1}"><img src="${imgSrc(id)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('err')"></button>`).join('')}</div>` : ''}
     <div class="qi-d-g">${g.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('')}</div>
-    <div class="qi-d-f">${TT('บันทึกโดย', 'Recorded by')} ${escapeHtml(_recOwnerTxt(e))}${isNaN(rec) ? '' : ` · ${rec.getDate()}/${rec.getMonth() + 1} ${p2(rec.getHours())}:${p2(rec.getMinutes())}`}${c.cl ? ` · ${TT('ปิดโดย', 'closed by')} ${escapeHtml(c.cl.bn || c.cl.by || '-')}` : ''}${_docPend[e.id] ? ` · ⏳ ${TT('ยังไม่ขึ้น Cloud', 'not on Cloud yet')}` : ''}</div>
+    <div class="qi-d-f">${TT('บันทึกโดย', 'Recorded by')} ${escapeHtml(_recOwnerTxt(e))}${isNaN(rec) ? '' : ` · ${rec.getDate()}/${rec.getMonth() + 1} ${p2(rec.getHours())}:${p2(rec.getMinutes())}`}${c.cl ? ` · ${TT('ปิดโดย', 'closed by')} ${escapeHtml(c.cl.bn || c.cl.by || '-')}${c.cl.lot ? ` (${TT('พร้อม ✓ ตรวจแล้ว Lot', 'with ✓ verified lot')} ${escapeHtml(c.cl.lot)})` : ''}` : ''}${_docPend[e.id] ? ` · ⏳ ${TT('ยังไม่ขึ้น Cloud', 'not on Cloud yet')}` : ''}</div>
     ${iot ? '' : `<div class="qi-d-b">
       <button type="button" class="btn btn-outline" onclick="openQiModal()">‹ ${TT('รายการ', 'List')}</button>
       ${own ? `<button type="button" class="btn btn-outline" style="color:var(--red);border-color:var(--red-bd)" onclick="qiDel('${e.id}')">🗑 ${TT('ลบ', 'Delete')}</button>
@@ -18973,6 +19006,47 @@ async function qiDel(id) {
   _docChanged(); openQiModal();
   toast(TT('ลบแล้ว', 'Deleted'), 'green');
 }
+/* ---------- ★ v4.36 (ผู้ใช้ 29/11 + รูป VV1753A0) ปิดงานแล้ว งานเฝ้าระวังต้องปิดตาม ----------
+   ผู้ใช้: "กดปิดงานแล้วแต่ ที่เฝ้าระวังไม่ปิดด้วย ต้องเข้ามาปิดเอง — ให้ปิดตามการปิดงานไปเลย"
+   ของจริงบน Cloud: รายการเฝ้าระวัง VV1753A0 บันทึกไว้ที่ Lot 2610S110087 (ไม่มียอดผลิต / ใบรับเข้าเลย)
+     แต่ Lot ที่กด 🔑 ยืนยันจบจริง 27/11 = 2606S070022 → Lot เดียวกันจบตามให้เองอยู่แล้ว (_qiLotState: DONE / ✓ ตรวจแล้ว = ผลิตจบ)
+     คนละ Lot = ระบบไม่รู้ว่าเป็นงานเดียวกัน จึงค้างที่ "เฝ้าระวังอยู่"
+   ใหม่: ป๊อปอัปยืนยัน 🔑 ยืนยันจบจริง แสดงงานเฝ้าระวังของ Valve เดียวกันที่ยังเปิด (ทุกสาย) → ติ๊ก = ปิดพร้อมกัน (cl.lk = Lot ที่ปิดงาน)
+     ติ๊กไว้ให้: Lot ที่ยังไม่มียอดผลิต / ใบรับเข้าเลย (ไม่มีงานจริงให้เฝ้า) · ไม่ติ๊ก: Lot ที่มียอด / กำลังผลิต · ทุก Lot ของเบอร์นี้
+     Lot เดียวกัน = ผลิตจบตามให้เอง (ไม่ต้องติ๊ก) · ยกเลิก ✓ ตรวจแล้ว = รายการที่ปิดพร้อม Lot นี้กลับมาเฝ้าระวัง */
+function _qiLotHasAct(valve, lot) {
+  const k = jobKey(valve, lot), R = _qiRecIx(valve).get(k), ix = _qiLotIx();
+  return !!((ix && ix.get(k)) || (R && Object.keys(R).length));
+}
+function qiLotCloseInfo(valve, lot) {
+  const vk = vKey(valve), lk = lotKey(lot), jk = jobKey(valve, lot);
+  const mine = qiList().filter(e => vKey(e.data.v) === vk);
+  const open = mine.filter(e => !e.data.cl && qiState(e).st === 'watch');
+  return {
+    same: open.filter(e => lk && lotKey(e.data.l) === lk).length,
+    other: open.filter(e => !lk || lotKey(e.data.l) !== lk).map(e => ({ e, on: !!lotKey(e.data.l) && !_qiLotHasAct(e.data.v, e.data.l) })),
+    back: mine.filter(e => e.data.cl && e.data.cl.lk === jk),   // ปิดพร้อม Lot นี้ (ใช้ตอนยกเลิกการตรวจ)
+  };
+}
+function qiLotCloseHtml(valve, info) {
+  if (!info.other.length) return '';
+  const v = escapeHtml(vKey(valve));
+  return `<div class="qi-lc"><div class="qi-lc-h">⚠️ ${TT(`งานเฝ้าระวังของ ${v} ที่ยังเปิดอยู่ — ติ๊ก = ปิดพร้อมกัน`, `Open quality watch items of ${v} — tick to close them too`)}</div>
+    ${info.other.map(({ e, on }) => {
+      const c = e.data, s = qiState(e);
+      const tag = !c.l ? TT('ทุก Lot ของเบอร์นี้', 'all lots of this valve') : on ? TT('Lot นี้ยังไม่มียอดผลิต', 'no output on this lot') : s.w ? '📍 ' + s.w : TT('มียอดผลิตแล้ว', 'has output');
+      const ln = e.vsm !== viewVsm() ? ` · ${escapeHtml(VSM_LABEL[e.vsm] || e.vsm)}` : '';
+      return `<label class="qi-lc-r"><input type="checkbox" data-cfm-pick value="${escapeHtml(e.id)}"${on ? ' checked' : ''}><span><b>${c.l ? 'Lot ' + escapeHtml(c.l) : TT('ทุก Lot', 'All lots')}</b> · ${_qiDM(c.d)}${ln} · <i>${escapeHtml(tag)}</i><em>${escapeHtml(c.t)}</em></span></label>`;
+    }).join('')}</div>`;
+}
+/* on = ปิดรายการที่ติ๊ก (ids) พร้อม Lot นี้ · !on = เปิดรายการที่เคยปิดพร้อม Lot นี้กลับมา · คืนจำนวนที่เปลี่ยน */
+function qiLotCloseApply(valve, lot, ids, on, info) {
+  const jk = jobKey(valve, lot), me = CURRENT_USER || {}, at = new Date().toISOString();
+  const list = on ? (ids || []).map(id => _docs[id]).filter(e => e && !e.deleted && e.kind === 'qi' && !e.data.cl && vKey(e.data.v) === vKey(valve)) : (info ? info.back : []);
+  for (const e of list) docPut({ ...e, data: { ...e.data, cl: on ? { at, by: me.id || '', bn: me.name || '', lk: jk, lot: String(lot || '') } : null } });
+  if (list.length) _docChanged();
+  return list.length;
+}
 /* ---------- ★ v4.35 (ผู้ใช้ 26/11 ข้อ 1) 📄 Report งานเฝ้าระวังคุณภาพ ----------
    รายการ = ทุกสถานะ (เฝ้าระวัง / ผลิตจบ / ปิด) ตามช่วงวันที่พบ + สาย (ติ๊กทุกสาย) + คำค้น ที่เลือกไว้ในหน้ารายการ · แท็บสถานะไม่มีผล
    หน้ารายงานเต็มจอในแอป (ไม่เปิดหน้าต่างใหม่ — แอปที่ติดตั้งบนมือถือเปิดหน้าต่างใหม่ไม่ได้ทุกเครื่อง)
@@ -19010,7 +19084,7 @@ function qiReport() {
       <div class="qr-it-t">${E(c.t)}</div>
       <div class="qr-it-g">${g.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join('')}</div>
       ${im.length ? `<div class="qr-ims">${im.map((id, j) => `<figure data-im="${e.id}|${j}" role="button" tabindex="0" aria-label="${TT('ดูรูป', 'View photo')} ${j + 1}"><img src="${imgSrc(id)}" alt="${E(c.v)} ${TT('รูป', 'photo')} ${j + 1}" loading="lazy" onerror="this.parentNode.classList.add('err')"><figcaption>${TT('รูป', 'Photo')} ${j + 1}</figcaption></figure>`).join('')}</div>` : ''}
-      <div class="qr-it-f">${TT('บันทึกโดย', 'Recorded by')} ${E(_recOwnerTxt(e))}${isNaN(rec) ? '' : ` · ${rec.getDate()}/${rec.getMonth() + 1}/${rec.getFullYear()} ${p2(rec.getHours())}:${p2(rec.getMinutes())}`}${c.cl ? ` · ${TT('ปิดโดย', 'closed by')} ${E(c.cl.bn || c.cl.by || '-')}` : ''}</div>
+      <div class="qr-it-f">${TT('บันทึกโดย', 'Recorded by')} ${E(_recOwnerTxt(e))}${isNaN(rec) ? '' : ` · ${rec.getDate()}/${rec.getMonth() + 1}/${rec.getFullYear()} ${p2(rec.getHours())}:${p2(rec.getMinutes())}`}${c.cl ? ` · ${TT('ปิดโดย', 'closed by')} ${E(c.cl.bn || c.cl.by || '-')}${c.cl.lot ? ` (${TT('พร้อม ✓ ตรวจแล้ว Lot', 'with ✓ verified lot')} ${E(c.cl.lot)})` : ''}` : ''}</div>
     </article>`;
   }).join('');
   const title = TT('รายงานงานเฝ้าระวังคุณภาพ', 'Quality Watch Report');
@@ -30226,26 +30300,37 @@ function _lotChkHtml(valve, L, click, cls) {
     ? `<button type="button" class="${cls} lot-chk${d ? ' on' : ''}" onclick="event.stopPropagation();${click}" title="${tip}">${txt}</button>`
     : `<span class="${cls} lot-chk on" title="${tip}">${txt}</span>`;
 }
-let _lotChkBusy = false;
+let _lotChkBusy = false, _lotChkWait = false;
 async function _lotChkToggle(valve, L, procSeq, el, click, cls) {
   if (_lotChkBusy) return;
   if (!state.adminUnlocked) { toast('ต้องปลดล็อก Admin ก่อน', 'orange'); return; }
   const on = lotChkDate(valve, L.lk) > 0, done = getJobProc(valve, L.lk) === 'DONE';
   const qc = Math.max(L.qcAny || 0, L.qtyByProc.QC || 0);
   const gaps = _pfGapCells(procSeq, L.qtyByProc, L.admByProc, L.recvQty, done || qc > 0).map(x => x.proc);
+  // ★ v4.36 งานเฝ้าระวังคุณภาพของเบอร์นี้ — ดึงของใหม่จาก Cloud ก่อน (รอไม่เกิน 1.5 วิ · ไม่ได้ = ใช้ที่มีในเครื่อง)
+  if (_lotChkWait) return;   // กดซ้ำระหว่างรอ = ไม่เปิดป๊อปอัปซ้อน
+  _lotChkWait = true;
+  try { await Promise.race([docSync(), new Promise(r => setTimeout(r, 1500))]); } catch (e) {} finally { _lotChkWait = false; }
+  const qi = qiLotCloseInfo(valve, L.lk);
+  const qiSame = qi.same ? `\n• ⚠️ ${TT(`งานเฝ้าระวังของ Lot นี้ ${qi.same} รายการ — ปิดตามให้เอง`, `${qi.same} quality watch item(s) of this lot close with it`)}` : '';
+  const qiBack = qi.back.length ? `\n\n⚠️ ${TT(`งานเฝ้าระวังที่ปิดพร้อม Lot นี้ ${qi.back.length} รายการ จะกลับมาเฝ้าระวัง`, `${qi.back.length} quality watch item(s) closed with this lot will reopen`)}` : '';
   const msg = on
-    ? `${valve} · Lot ${L.lot}\n\n${TT('Lot นี้จะกลับมาอยู่ใน Dropdown ตอนบันทึก', 'This lot returns to the recording dropdown')}`
-    : `${valve} · Lot ${L.lot}\n${done ? '✅ ' + TT('จบงานแล้ว (DONE)', 'finished (DONE)') : TT('ยังไม่ได้กดจบงาน (DONE)', 'not marked DONE')}${qc ? ` · ${TT('ลงยอด QC', 'QC recorded')} ${nn(qc)}` : ''}${L.qtyByProc.FG ? ` · FG ${nn(L.qtyByProc.FG)}` : ''}\n${gaps.length ? `⚠️ ${TT('ยังมีช่องว่าง', 'Empty cells')}: ${gaps.join(' · ')}\n` : ''}\n• ${TT('Lot นี้จะไม่ขึ้นใน Dropdown ตอนบันทึก (ทุกเครื่อง)', 'Hidden from the recording dropdown on every device')}\n• ${TT('ไม่เปลี่ยนยอด / KPI / สถานะงาน', 'Quantities, KPI and job status are unchanged')}\n• ${TT('ยกเลิกได้ — แตะป้าย ✅ ตรวจแล้ว', 'Undo by tapping the ✅ Verified tag')}`;
+    ? `${valve} · Lot ${L.lot}\n\n${TT('Lot นี้จะกลับมาอยู่ใน Dropdown ตอนบันทึก', 'This lot returns to the recording dropdown')}${qiBack}`
+    : `${valve} · Lot ${L.lot}\n${done ? '✅ ' + TT('จบงานแล้ว (DONE)', 'finished (DONE)') : TT('ยังไม่ได้กดจบงาน (DONE)', 'not marked DONE')}${qc ? ` · ${TT('ลงยอด QC', 'QC recorded')} ${nn(qc)}` : ''}${L.qtyByProc.FG ? ` · FG ${nn(L.qtyByProc.FG)}` : ''}\n${gaps.length ? `⚠️ ${TT('ยังมีช่องว่าง', 'Empty cells')}: ${gaps.join(' · ')}\n` : ''}\n• ${TT('Lot นี้จะไม่ขึ้นใน Dropdown ตอนบันทึก (ทุกเครื่อง)', 'Hidden from the recording dropdown on every device')}\n• ${TT('ไม่เปลี่ยนยอด / KPI / สถานะงาน', 'Quantities, KPI and job status are unchanged')}${qiSame}\n• ${TT('ยกเลิกได้ — แตะป้าย ✅ ตรวจแล้ว', 'Undo by tapping the ✅ Verified tag')}`;
   const ok = await confirmModal(msg, { title: on ? '🔑 ' + TT('ยกเลิกการตรวจสอบ', 'Undo verification') : '🔑 ' + TT('ยืนยันงานจบจริง ตรวจสอบแล้ว', 'Confirm verified finished'),
-    yes: on ? TT('ยกเลิกการตรวจสอบ', 'Undo') : '✅ ' + TT('ยืนยัน', 'Confirm'), no: TT('ปิด', 'Close'), danger: on });
+    yes: on ? TT('ยกเลิกการตรวจสอบ', 'Undo') : '✅ ' + TT('ยืนยัน', 'Confirm'), no: TT('ปิด', 'Close'), danger: on, html: on ? '' : qiLotCloseHtml(valve, qi) });
   if (!ok) return;
+  const qiPick = on ? [] : _cfmPicks.slice();
   _lotChkBusy = true;
   showBusy(TT('กำลังบันทึก…', 'Saving…'));
   try {
     await _pfTargetsPut({ [LOTCHK_PREFIX + jobKey(valve, L.lk)]: on ? 0 : Number(todayISO().replace(/-/g, '')) });   // Cloud ล้มเหลว → throw → local ไม่เปลี่ยน
     hideBusy();
     if (el && el.isConnected) el.outerHTML = _lotChkHtml(valve, L, click, cls);   // แก้เฉพาะปุ่ม — ตารางไม่กระโดด กดหลาย Lot ต่อกันได้
-    toast(on ? `↩︎ ${L.lot} — ${TT('กลับมาอยู่ใน Dropdown แล้ว', 'back in the dropdown')}` : `✅ ${L.lot} — ${TT('ตรวจแล้ว · ไม่ขึ้นใน Dropdown ตอนบันทึก', 'verified · hidden from the dropdown')}${API ? '' : ' (local)'}`, 'green');
+    const nQi = qiLotCloseApply(valve, L.lk, qiPick, !on, qi);   // ★ v4.36 หลัง Lot บันทึกสำเร็จเท่านั้น
+    if (!nQi) _docChanged();                                       // Lot เดียวกัน: สถานะคิดสดจาก ✓ ตรวจแล้ว — วาดการ์ด / IOT ใหม่ให้นับตรง
+    const qiTxt = nQi ? ` · ⚠️ ${on ? TT('เฝ้าระวังกลับมา', 'watch reopened') : TT('ปิดเฝ้าระวัง', 'watch closed')} ${nQi}` : '';
+    toast((on ? `↩︎ ${L.lot} — ${TT('กลับมาอยู่ใน Dropdown แล้ว', 'back in the dropdown')}` : `✅ ${L.lot} — ${TT('ตรวจแล้ว · ไม่ขึ้นใน Dropdown ตอนบันทึก', 'verified · hidden from the dropdown')}${API ? '' : ' (local)'}`) + qiTxt, 'green');
   } catch (e) {
     hideBusy();
     toast(TT('❌ บันทึกขึ้น Cloud ไม่สำเร็จ — ยังไม่เปลี่ยน กรุณาลองใหม่', '❌ Cloud save failed — nothing changed, please retry'), 'red');
@@ -31970,7 +32055,10 @@ const MP_LINE_SEED_DATE = '2026-11-06';
 /* Excel ของผู้ใช้ (ValveNo | Production VSM | VSM4 | Machine อันแรกที่เลือก) · สาย 4 / 34 / 3 · Process:เครื่อง>เครื่องสำรอง
    SSG ที่กำหนด G-2058 = สำรอง G-1108 ตามที่ผู้ใช้บอก · SSG ที่กำหนด G-1108 = สำรอง G-2058 (คู่เครื่องเดียวกัน — แก้ได้ในหน้า 🔀)
    ★ v4.28 (ผู้ใช้ 14/11 รูป WIP V77805M0 "กำหนดผลิตแค่ SSG จบแล้วนะสำหรับ VSM4") V77805M0: SSG,IND → SSG
-     (Excel 6/11 เขียน SSG,IND · ของจริง H-214 ลง IND ทุกเดือน มิ.ย.–ต.ค. ต.ค. 40,338 ชิ้น พ.ย. ยังไม่มี — ผู้ใช้ยืนยันตามข้างบน · แก้กลับได้ที่ Master Valve 📋 ขอบเขต VSM4) */
+     (Excel 6/11 เขียน SSG,IND · ของจริง H-214 ลง IND ทุกเดือน มิ.ย.–ต.ค. ต.ค. 40,338 ชิ้น พ.ย. ยังไม่มี — ผู้ใช้ยืนยันตามข้างบน · แก้กลับได้ที่ Master Valve 📋 ขอบเขต VSM4)
+   ★ v4.36 (ผู้ใช้ 29/11 "G-2074 ย้ายมา VSM4 … เป็นเครื่อง TG ผลิตเฉพาะ VF1713") VF1713M0: IND → IND,TG
+     (เดิม TG ของเบอร์นี้ทำที่ VSM3 · ตอนนี้ VSM4 มีเครื่อง TG ของเบอร์นี้เอง — ไม่ใส่ TG ในขอบเขต = แผนส่ง TG ไป VSM3 ทุกล็อต G-2074 ไม่มีงาน
+      เครื่องที่รับ TG ของ VF1713M0 ได้ = เครื่อง TG ที่ "ผลิตเฉพาะ" มีเบอร์นี้ (G-248 · G-2074) · แก้กลับได้ที่ Master Valve 📋 ขอบเขต VSM4) */
 const MP_LINE_SEED = `V76170M1|4|
 V77805M0|34|SSG
 V78064M0|34|SSG:G-2058>G-1108
@@ -31991,7 +32079,7 @@ VF1349M1|34|IND,COT,TL,BUFF
 VF1350M1|34|IND,COT
 VF1524M0|34|
 VF1534M0|34|
-VF1713M0|34|IND
+VF1713M0|34|IND,TG
 VF1723M1|4|
 VF1724M1|4|
 VV2502M0|34|SSG:G-1108>G-2058
