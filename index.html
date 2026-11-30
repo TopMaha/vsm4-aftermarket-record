@@ -3801,7 +3801,7 @@ html:not(.app-ready) #zone-machines:empty{height:330px;margin-top:10px;
   <div class="hdr-row">
     <div class="hdr-titlewrap">
       <div class="hdr-title" id="hdrTitle">⚙️ VSM AFTERMARKET RECORD</div>
-      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.36</div>
+      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.37</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-icon-btn" onclick="reload()" title="โหลดข้อมูลใหม่" aria-label="โหลดข้อมูลใหม่">🔄</button>
@@ -12383,7 +12383,7 @@ const I18N_X = {
 "กรอกรหัสพนักงาน":"Enter employee code",
 "ยังไม่ได้เข้าใช้งาน":"Not signed in",
 "ออกจากระบบ?":"Log out?","ออกจากระบบ":"Log out","⏏ ออกจากระบบ":"⏏ Log out","⏏ ออก":"⏏ Exit","ออก":"Exit",
-"ระบบบันทึกผลิต + KPI · v4.36":"Production Record + KPI · v4.36",
+"ระบบบันทึกผลิต + KPI · v4.37":"Production Record + KPI · v4.37",
 "โหลดข้อมูลใหม่":"Reload data","ตั้งค่า":"Settings","เชื่อมต่อ…":"Connecting…",
 "เชื่อมต่อสำเร็จ":"Connected","เชื่อมต่อล้มเหลว":"Connection failed",
 // ── ปุ่ม/คำทั่วไป ──
@@ -13241,12 +13241,13 @@ const FPQ_MC=[
   {id:'Q-212',x:0,y:208,w:67,h:33,z:'QCZ2'},
   {id:'Q-208',x:104,y:248,w:67,h:33,z:'QCZ2'},
   {id:'Q-213',x:1,y:250,w:67,h:33,z:'QCZ2'},
-  // QCZ1
-  {id:'Q-545',x:454,y:393,w:67,h:33,z:'QCZ1'},
-  {id:'Etching3',x:532,y:394,w:74,h:33,z:'QCZ1'},
-  {id:'Visual Aftermarket',x:532,y:437,w:146,h:33,z:'QCZ1'},
-  {id:'D506',x:454,y:438,w:67,h:33,z:'QCZ1'},
-  {id:'Packing Aftermarket',x:450,y:500,w:151,h:33,z:'QCZ1'},
+  // QCZ1 — ★ v4.37 ผู้ใช้ 30/11 "ให้มาที่ข้างกัน": ย้ายทั้งกลุ่มขึ้นไปวางขวาของ Zone OEM ชิดบน (เลื่อน x−25 · y−393 ทุกกล่อง ระยะภายในกลุ่มเดิม)
+  //   เดิมอยู่มุมขวาล่าง (x 450–678 · y 393–533) ทิ้งที่ว่างกลางผัง · ผังรวม (FPQ_A_OFF.QCZ1) ชดเชยไว้แล้ว ตำแหน่งบนผังรวมไม่เปลี่ยน
+  {id:'Q-545',x:429,y:0,w:67,h:33,z:'QCZ1'},
+  {id:'Etching3',x:507,y:1,w:74,h:33,z:'QCZ1'},
+  {id:'Visual Aftermarket',x:507,y:44,w:146,h:33,z:'QCZ1'},
+  {id:'D506',x:429,y:45,w:67,h:33,z:'QCZ1'},
+  {id:'Packing Aftermarket',x:425,y:107,w:151,h:33,z:'QCZ1'},
 ];
 
 
@@ -17080,7 +17081,7 @@ function _iotAllRenderHourly(){
    ใช้พิกัดจริงจากผัง QC (ไม่ย่อ) แค่เลื่อนตาม FPQ_A_OFF ราย Zone · vk = คีย์สาย (สาย vsm ใช้ v:1-4 เป็นเลข)
    ⚠️ 2 กลุ่มอยู่ห่างกันคนละมุม → กรอบพื้นที่ต้องตีแยกราย Zone (ดู gb ใน _iotAllRenderMap)
       ถ้าตีกรอบเดียวรวมทั้งสาย กรอบจะกินทั้งผัง */
-const FPQ_A_OFF={ QCZ2:{x:0,y:-300}, QCZ1:{x:1340,y:1107} };
+const FPQ_A_OFF={ QCZ2:{x:0,y:-300}, QCZ1:{x:1365,y:1500} };   // ★ v4.37 QCZ1 เดิม {1340,1107} + ชดเชยที่ FPQ_MC เลื่อน (−25,−393) → ผังรวมอยู่ที่เดิมเป๊ะ
 let _fpaQcCache=null;
 function _iotAllBoxes(){
   if(!_fpaV4Cache){
