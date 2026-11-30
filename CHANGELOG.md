@@ -1,6 +1,6 @@
 # CHANGELOG — VSM Aftermarket / KPI Record
 
-## v4.37 — 2026-11-30 — 🗺️ ผัง IOT QC: Zone 1 (QC AFTER MARKET) ย้ายขึ้นมาวางข้าง Zone 2 (QC OEM) ⏳ ยังไม่ deploy
+## v4.37 — 2026-11-30 — 🗺️ ผัง IOT QC: Zone 1 (QC AFTER MARKET) ย้ายขึ้นมาวางข้าง Zone 2 (QC OEM) ✅ deployed (Pages 4625b26 · Worker ไม่เปลี่ยน)
 
 **ที่มา (ผู้ใช้ 30/11 + รูปผัง IOT QC วงกลม Zone 1 มุมขวาล่าง ลูกศรชี้ขึ้นไปที่ว่างขวาของ Zone 2):** "สำหรับ QC แก้ไข ตำแหน่ง IOT ให้มาที่ ข้างกัน"
 
