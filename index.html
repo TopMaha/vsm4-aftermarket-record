@@ -3801,7 +3801,7 @@ html:not(.app-ready) #zone-machines:empty{height:330px;margin-top:10px;
   <div class="hdr-row">
     <div class="hdr-titlewrap">
       <div class="hdr-title" id="hdrTitle">⚙️ VSM AFTERMARKET RECORD</div>
-      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.37</div>
+      <div class="hdr-sub">ระบบบันทึกผลิต + KPI · v4.38</div>
     </div>
     <div class="hdr-actions">
       <button class="hdr-icon-btn" onclick="reload()" title="โหลดข้อมูลใหม่" aria-label="โหลดข้อมูลใหม่">🔄</button>
@@ -12383,7 +12383,7 @@ const I18N_X = {
 "กรอกรหัสพนักงาน":"Enter employee code",
 "ยังไม่ได้เข้าใช้งาน":"Not signed in",
 "ออกจากระบบ?":"Log out?","ออกจากระบบ":"Log out","⏏ ออกจากระบบ":"⏏ Log out","⏏ ออก":"⏏ Exit","ออก":"Exit",
-"ระบบบันทึกผลิต + KPI · v4.37":"Production Record + KPI · v4.37",
+"ระบบบันทึกผลิต + KPI · v4.38":"Production Record + KPI · v4.38",
 "โหลดข้อมูลใหม่":"Reload data","ตั้งค่า":"Settings","เชื่อมต่อ…":"Connecting…",
 "เชื่อมต่อสำเร็จ":"Connected","เชื่อมต่อล้มเหลว":"Connection failed",
 // ── ปุ่ม/คำทั่วไป ──
@@ -19201,21 +19201,24 @@ function qiAutoPage() {
      (gl:1 = แอปรุ่นเก่าไม่ตีความเป็นเครื่องปิด · แยกจากแถว gl|<ZONE> → แอปรุ่นเก่าบันทึกชื่อแล้วไม่ทับ) · Worker หลักไม่ต้องแก้
    กะของคน (sh): A / B = สลับทุก 2 สัปดาห์วันจันทร์ (A = กะเช้าในรอบ HO_ROT_ANCHOR) · D เช้าตลอด · N กลางคืนตลอด · '' ไม่ระบุ (ใครลงก็ได้)
      วัดจริง KPI 20/10–25/11 ทุกสาย: 99% ของรายการอยู่กะเดียวทั้งรอบ · ข้ามรอบสลับกะ 247 ครั้ง ไม่สลับ 3 ครั้ง · รอบเริ่ม จ. 19/10 2/11 16/11
-   เวลาลงชื่อ = ชั่วโมงแรกของกะ (08:00–09:00 / 20:00–21:00) · หลังจากนั้นยังลงได้ แต่บันทึกว่าช้ากี่นาที
+   เวลาลงชื่อ = 1 ชม. ก่อนเข้ากะ ถึง 1 ชม. หลังเข้ากะ (07:00–09:00 / 19:00–21:00 · ★ v4.38 ผู้ใช้ 2/12 — เดิม 08–09 / 20–21)
+     07:00–08:00 นับเป็นกะเช้าของวันใหม่ (กะที่มารับงาน) ทั้งที่นาฬิกากะยังเป็นกะดึก — 19:00–20:00 ก็เช่นกัน
+     หลังจากนั้นยังลงได้ แต่บันทึกว่าช้ากี่นาที (นับจาก 09:00 / 21:00)
    ยังไม่ลง: ป้ายบน IOT + แผงต่อกะ เป็นชื่อคนที่ต้องลง (ในเวลา = เหลือง รอลงชื่อ · หมดเวลา = แดง ยังไม่ทำการต่อกะ) · คนอื่นใน Zone + ช่องเดียวกันลงแทนได้
    วันอาทิตย์: แจ้งเมื่อมีการผลิตในกะนั้นแล้วเท่านั้น
    data = { day, sh: 'day'|'night', zone, type, emp, name, at, late, sub } · id = hs|vsm|day|sh|zone|type|emp
    ═══════════════════════════════════════════════════════════════════════ */
-const HO_SIGN_MIN = 60, HO_ROT_ANCHOR = '2026-11-16', HO_ROT_DAYS = 14, MP_HS_PREFIX = 'hs|';
+const HO_SIGN_LEAD = 60, HO_SIGN_MIN = 120, HO_ROT_ANCHOR = '2026-11-16', HO_ROT_DAYS = 14, MP_HS_PREFIX = 'hs|';   // เปิดก่อนเข้ากะ 60 นาที · ช่วงลงชื่อยาว 120 นาที
 let _hoNowFn = () => new Date();
 let _hsSub = '', _hsHistOn = false, _hsLast = '', _hsRanMemo = null;
+// min = นาทีนับจากเปิดช่วงลงชื่อ (07:00 / 19:00) · open = ยังอยู่ในช่วง (ก่อน 09:00 / 21:00)
 function hoShiftNow() {
-  const now = _hoNowFn(), day = mpProdDay(now), sh = mpShiftNow(now);
-  const st = new Date(day + (sh === 'day' ? 'T08:00:00' : 'T20:00:00')), min = (now - st) / 60000;
+  const now = _hoNowFn(), ahead = new Date(+now + HO_SIGN_LEAD * 60000), day = mpProdDay(ahead), sh = mpShiftNow(ahead);
+  const st = new Date(+new Date(day + (sh === 'day' ? 'T08:00:00' : 'T20:00:00')) - HO_SIGN_LEAD * 60000), min = (now - st) / 60000;
   return { day, sh, min, open: min < HO_SIGN_MIN };
 }
 const _hsShTxt = sh => sh === 'day' ? TT('กะเช้า', 'Day shift') : TT('กะกลางคืน', 'Night shift');
-const _hsWin = sh => sh === 'day' ? '08:00–09:00' : '20:00–21:00';
+const _hsWin = sh => sh === 'day' ? '07:00–09:00' : '19:00–21:00';
 const _hsNm = n => String(n || '').replace(/^\s*(นางสาว|นาย|นาง|น\.ส\.|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '').replace(/\s+/g, ' ').trim();
 const _hsHm = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _hsNorm = s => String(s || '').split('—')[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
